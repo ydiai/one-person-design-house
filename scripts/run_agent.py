@@ -4,6 +4,42 @@ import os
 import pathlib
 import requests
 
+def create_github_issue(repo: str, token: str, title: str, body: str, labels: list[str] | None = None):
+    if not repo or not token:
+        return None
+
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "Accept": "application/vnd.github+json",
+    }
+
+    # 1. 先查現有 open issues，避免重複開單
+    existing_resp = requests.get(
+        f"https://api.github.com/repos/{repo}/issues?state=open&per_page=50",
+        headers=headers,
+        timeout=30,
+    )
+    if existing_resp.status_code == 200:
+        for item in existing_resp.json():
+            if "pull_request" not in item and item.get("title") == title:
+                print(f"Issue already exists (#{item['number']}): {title}")
+                return item
+
+    # 2. 建立新 Issue
+    payload = {"title": title, "body": body}
+    if labels:
+        payload["labels"] = labels
+
+    resp = requests.post(
+        f"https://api.github.com/repos/{repo}/issues",
+        headers=headers,
+        json=payload,
+        timeout=30,
+    )
+    resp.raise_for_status()
+    created = resp.json()
+    print(f"Created issue #{created['number']}: {title}")
+    return created
 
 def load_text(path: str) -> str:
     p = pathlib.Path(path)
