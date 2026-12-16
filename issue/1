@@ -1,0 +1,17 @@
+### 跨工作流交接資訊
+- **來源工作流**：DV（Design Verification）
+- **目標工作流**：Front-end RTL（必要時連動 Architecture 確認 Spec）
+- **影響里程碑**：Gate 2 - RTL Freeze（2027-01-18）
+
+### 問題描述
+- **現象**：DMA 模組在執行跨 4KB 位址邊界的 AXI4 burst read 時，`RVALID` 訊號停擺未完成，導致傳輸逾時。
+- **復現條件 / Seed**：`seed=1042`，`ARADDR=32'h0000_0FF0`，`ARLEN=8'h0F`（burst length 16，跨越 `0x1000` 4KB 邊界）。
+- **預期 vs 實際**：
+  - 預期：依 AXI4 規範正確完成 burst 拆分或資料回傳，交易正常結束。
+  - 實際：讀通道狀態機卡在 `RD_WAIT`，無法收斂。
+- **對 Gate 里程碑影響**：目前有 1 筆 Open P1 Bug，若未在 RTL Freeze 前釐清並修復，將阻塞 Gate 2 判定。
+
+### 交接檢查項（給 FE / RTL Agent）
+1. 確認 AXI4 burst 跨 4KB 邊界處理邏輯是否符合規格與匯流排橋接設計。
+2. 提供 RTL 修改方案與受影響模組清單。
+3. 列出需重跑的 DV Regression 測試案例與覆蓋率確認項目。
