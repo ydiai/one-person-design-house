@@ -1,0 +1,5 @@
+synthesis_clean: true
+dft_scan_inserted: false
+worst_negative_slack_ns: -0.12
+total_negative_slack_ns: -1.45
+drc_lvs_status: "Not Started"

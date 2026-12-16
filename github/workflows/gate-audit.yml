@@ -1,0 +1,52 @@
+name: SoC Gate Audit (C03 Extended)
+
+on:
+  workflow_dispatch:
+    inputs:
+      gate_stage:
+        description: '選擇要審查的 Gate 關卡'
+        required: true
+        default: 'gate_1_spec_freeze'
+        type: choice
+        options:
+          - gate_1_spec_freeze
+          - gate_2_rtl_freeze
+          - gate_3_netlist_freeze
+          - gate_4_tapeout
+
+permissions:
+  contents: write
+  issues: read
+
+jobs:
+  gate-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install pyyaml requests
+
+      - name: Run Gate Audit
+        env:
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_BASE_URL: ${{ vars.LLM_BASE_URL || 'https://api.openai.com/v1' }}
+          LLM_MODEL: ${{ vars.LLM_MODEL || 'gpt-4o-mini' }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          python scripts/gate_audit.py --gate "${{ github.event.inputs.gate_stage }}"
+
+      - name: Commit Gate Audit Report
+        run: |
+          git config user.name "gate-audit-agent[bot]"
+          git config user.email "gate-audit-agent[bot]@users.noreply.github.com"
+          git add program/gate_reports/
+          git diff --staged --quiet || git commit -m "docs(gate): audit report for ${{ github.event.inputs.gate_stage }}"
+          git push

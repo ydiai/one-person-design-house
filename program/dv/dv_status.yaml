@@ -1,0 +1,5 @@
+code_coverage: 72.5
+functional_coverage: 68.0
+open_p0_bugs: 0
+open_p1_bugs: 1
+notes: "AXI burst boundary case 尚待 RTL 確認"

@@ -1,0 +1,16 @@
+risks:
+  - id: R-001
+    workstream: "Analog / Mixed-Signal"
+    title: "PLL 鎖定時間與輸出 Jitter 規格尚未最終定案"
+    severity: "High"
+    blocks: "Front-end Top Integration & Clock Constraint"
+    mitigation: "先以保守 Jitter 預算建立 SDC 時序約束，並於 Spec Freeze 前確認"
+    status: "Open"
+
+  - id: R-002
+    workstream: "Back-end / DFT"
+    title: "Scan Shift 模式下跨時脈域路徑可能產生 Hold 違規"
+    severity: "Medium"
+    blocks: "Gate 3 Netlist Freeze"
+    mitigation: "在 RTL 階段即加入 DFT-friendly clock gating 與 lockup latch 規範"
+    status: "Monitoring"

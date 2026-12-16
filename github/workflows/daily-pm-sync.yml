@@ -1,0 +1,43 @@
+name: Daily PM Sync & Blocker Report
+
+on:
+  schedule:
+    - cron: '0 1 * * *' # 每日 UTC 01:00 (台灣時間 09:00)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: read
+
+jobs:
+  pm-sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install pyyaml requests
+
+      - name: Run PM Agent Daily Sync
+        env:
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_BASE_URL: ${{ vars.LLM_BASE_URL || 'https://api.openai.com/v1' }}
+          LLM_MODEL: ${{ vars.LLM_MODEL || 'gpt-4o-mini' }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          python scripts/run_agent.py --mode daily_sync
+
+      - name: Commit updated PM report
+        run: |
+          git config user.name "pm-agent[bot]"
+          git config user.email "pm-agent[bot]@users.noreply.github.com"
+          git add program/gate_reports/
+          git diff --staged --quiet || git commit -m "chore(pm): update daily sync & blocker report"
+          git push
