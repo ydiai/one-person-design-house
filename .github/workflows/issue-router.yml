@@ -3,6 +3,12 @@ name: Cross-Workstream Issue Router
 on:
   issues:
     types: [opened, labeled]
+  workflow_dispatch:
+    inputs:
+      issue_number:
+        description: '要手動路由分析的 Issue 編號（例如：1）'
+        required: true
+        type: string
 
 permissions:
   issues: write
@@ -30,6 +36,6 @@ jobs:
           LLM_MODEL: ${{ vars.LLM_MODEL || 'gpt-4o-mini' }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
-          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_NUMBER: ${{ github.event.inputs.issue_number || github.event.issue.number }}
         run: |
           python scripts/run_agent.py --mode route_issue --issue-number "$ISSUE_NUMBER"
